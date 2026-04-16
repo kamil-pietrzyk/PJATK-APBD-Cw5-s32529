@@ -44,6 +44,9 @@ public class RoomsController : ControllerBase
         var rooms = DataStore.Rooms
             .Where(r => r.BuildingCode.Equals(buildingCode, StringComparison.OrdinalIgnoreCase))
             .ToList();
+        
+        if (rooms.Count == 0)
+            return NotFound($"Brak sal dla budynku o kodzie {buildingCode}.");
 
         return Ok(rooms); // Status 200
     }
