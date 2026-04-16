@@ -20,7 +20,7 @@ public class Reservation : IValidatableObject
     
     public TimeSpan EndTime { get; set; }
 
-    public string Status { get; set; } = "planned";
+    public ReservationStatus Status { get; set; } = ReservationStatus.Planned;
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {

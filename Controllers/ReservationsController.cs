@@ -10,15 +10,15 @@ public class ReservationsController : ControllerBase
     // 1. GET /api/reservations
     // GET /api/reservations?date=2026-05-10&status=confirmed&roomId=2
     [HttpGet]
-    public IActionResult GetReservations([FromQuery] DateTime? date, [FromQuery] string? status, [FromQuery] int? roomId)
+    public IActionResult GetReservations([FromQuery] DateTime? date, [FromQuery] ReservationStatus? status, [FromQuery] int? roomId)
     {
         var reservations = DataStore.Reservations.AsQueryable();
 
         if (date.HasValue)
             reservations = reservations.Where(r => r.Date.Date == date.Value.Date);
         
-        if (!string.IsNullOrEmpty(status))
-            reservations = reservations.Where(r => r.Status.Equals(status, StringComparison.OrdinalIgnoreCase));
+        if (status.HasValue)
+            reservations = reservations.Where(r => r.Status == status.Value);
         
         if (roomId.HasValue)
             reservations = reservations.Where(r => r.RoomId == roomId.Value);
@@ -53,7 +53,7 @@ public class ReservationsController : ControllerBase
             r.RoomId == reservation.RoomId &&
             r.Date.Date == reservation.Date.Date &&
             r.StartTime < reservation.EndTime && r.EndTime > reservation.StartTime &&
-            r.Status != "cancelled"
+            r.Status != ReservationStatus.Cancelled
         );
 
         if (hasConflict)
@@ -85,7 +85,7 @@ public class ReservationsController : ControllerBase
             r.RoomId == updatedReservation.RoomId &&
             r.Date.Date == updatedReservation.Date.Date &&
             r.StartTime < updatedReservation.EndTime && r.EndTime > updatedReservation.StartTime &&
-            r.Status != "cancelled"
+            r.Status != ReservationStatus.Cancelled
         );
 
         if (hasConflict)
